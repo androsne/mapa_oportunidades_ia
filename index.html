@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mapa de Oportunidades con IA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <span class="badge-live">
+          <span class="dot"></span>
+          Base de datos pública en vivo · Supabase
+        </span>
+        <h1>Mapa de Oportunidades con IA</h1>
+        <p>
+          Descubre y comparte problemas reales detectados en ciudades de todo el mundo
+          que pueden resolverse con Inteligencia Artificial.
+        </p>
+      </div>
+
+      <div class="hero-stats" aria-label="Resumen de oportunidades">
+        <div class="stat-card">
+          <span class="stat-value" id="stat-total">—</span>
+          <span class="stat-label">Oportunidades</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="stat-cities">—</span>
+          <span class="stat-label">Ciudades</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="stat-likes">—</span>
+          <span class="stat-label">Likes totales</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container layout">
+    <!-- Columna izquierda: formulario de publicación -->
+    <aside class="panel form-panel">
+      <div class="panel-header">
+        <h2>Publicar oportunidad</h2>
+        <p>Tu idea quedará visible al instante para cualquier persona.</p>
+      </div>
+
+      <form id="opportunity-form" class="form" novalidate>
+        <div class="field">
+          <label for="name">Nombre de la oportunidad</label>
+          <input
+            type="text"
+            id="name"
+            name="name"
+            placeholder="Ej. Asistente IA para citas médicas"
+            required
+            maxlength="120"
+          />
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="city">Ciudad</label>
+            <input
+              type="text"
+              id="city"
+              name="city"
+              placeholder="Ej. Madrid"
+              required
+              maxlength="80"
+            />
+          </div>
+
+          <div class="field">
+            <label for="country">País</label>
+            <input
+              type="text"
+              id="country"
+              name="country"
+              placeholder="Ej. España"
+              required
+              maxlength="80"
+            />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="category">Categoría</label>
+            <select id="category" name="category" required>
+              <option value="">Selecciona…</option>
+              <option value="Salud">Salud</option>
+              <option value="Gastronomía">Gastronomía</option>
+              <option value="Turismo">Turismo</option>
+              <option value="Educación">Educación</option>
+              <option value="Comercio local">Comercio local</option>
+              <option value="Movilidad">Movilidad</option>
+              <option value="Inmobiliaria">Inmobiliaria</option>
+              <option value="Servicios">Servicios</option>
+              <option value="Sostenibilidad">Sostenibilidad</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="potential">Potencial</label>
+            <select id="potential" name="potential" required>
+              <option value="">Selecciona…</option>
+              <option value="Bajo">Bajo</option>
+              <option value="Medio">Medio</option>
+              <option value="Alto">Alto</option>
+              <option value="Muy alto">Muy alto</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="problem">Problema detectado</label>
+          <textarea
+            id="problem"
+            name="problem"
+            rows="3"
+            placeholder="¿Qué problema concreto ocurre en esa ciudad?"
+            required
+            maxlength="600"
+          ></textarea>
+        </div>
+
+        <div class="field">
+          <label for="ai_solution">Solución con IA</label>
+          <textarea
+            id="ai_solution"
+            name="ai_solution"
+            rows="3"
+            placeholder="¿Cómo lo resolvería la Inteligencia Artificial?"
+            required
+            maxlength="600"
+          ></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary" id="submit-btn">
+          Publicar oportunidad
+        </button>
+
+        <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </aside>
+
+    <!-- Columna derecha: filtros y listado público -->
+    <section class="feed-section" aria-label="Oportunidades publicadas">
+      <div class="panel filters-panel">
+        <div class="filters-grid">
+          <div class="field">
+            <label for="filter-country">País</label>
+            <select id="filter-country">
+              <option value="">Todos los países</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="filter-city">Ciudad</label>
+            <select id="filter-city">
+              <option value="">Todas las ciudades</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="filter-category">Categoría</label>
+            <select id="filter-category">
+              <option value="">Todas las categorías</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filters-actions">
+          <span id="results-count" class="results-count">Cargando oportunidades…</span>
+          <div class="filters-buttons">
+            <button type="button" id="clear-filters-btn" class="btn-ghost" hidden>
+              Limpiar filtros
+            </button>
+            <button type="button" id="refresh-btn" class="btn-secondary">
+              ↻ Actualizar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="opportunities-list" class="opportunities-grid" aria-live="polite">
+        <div class="empty-state">Cargando oportunidades desde Supabase…</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Mapa de Oportunidades con IA · Todos los datos se guardan y leen en tiempo real desde Supabase.</p>
+    </div>
+  </footer>
+
+  <!-- Cliente oficial de Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>
